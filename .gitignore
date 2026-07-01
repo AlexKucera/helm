@@ -10,3 +10,5 @@ log/
 
 # pi session artifacts
 .pi/sessions/
+
+reference/
