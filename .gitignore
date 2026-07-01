@@ -1,0 +1,12 @@
+.DS_Store
+__pycache__/
+
+# operator harness runtime state (drawn constraints — operator-controlled)
+harness/.constraints.active
+garden/.fallow.tally
+
+# logs (large, regenerable)
+log/
+
+# pi session artifacts
+.pi/sessions/

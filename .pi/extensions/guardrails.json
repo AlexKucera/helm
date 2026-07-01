@@ -1,0 +1,65 @@
+{
+  "$schema": "https://unpkg.com/@aliou/pi-guardrails@0.15.0/schema.json",
+  "features": {
+    "permissionGate": false,
+    "pathAccess": true,
+    "policies": true
+  },
+  "pathAccess": {
+    "allowedPaths": [
+      {
+        "kind": "directory",
+        "path": "/Users/alex/.agents/skills"
+      },
+      {
+        "kind": "directory",
+        "path": "/Users/alex/.pi/agent/skills"
+      }
+    ]
+  },
+  "policies": {
+    "rules": [
+      {
+        "id": "protect-deck-harness",
+        "name": "Protect constraint-deck harness",
+        "description": "The constraint deck and its draw/convergence scripts are operator infrastructure. The agent must not read or edit them — that re-introduces the Goodhart surface the deck exists to break.",
+        "patterns": [
+          { "pattern": "deck.md" },
+          { "pattern": "draw.py" },
+          { "pattern": "converge.py" },
+          { "pattern": "run.sh" }
+        ],
+        "protection": "noAccess",
+        "blockMessage": "{file} is operator-controlled harness (constraint deck / randomizer / convergence check). The agent cannot touch it — the whole point of the deck is that variance is externalized. Tell the operator to run `python3 draw.py` if a fresh draw is needed."
+      },
+      {
+        "id": "readonly",
+        "name": "read-only",
+        "description": "The agent must read .constraints.active to know this run's rules, but may not edit it — the draw is operator-controlled to keep variance externalized.",
+        "patterns": [
+          { "pattern": ".constraints.active" },
+          { "pattern": "AGENT_PROMPT.md" }
+        ],
+        "protection": "readOnly",
+        "onlyIfExists": false,
+        "blockMessage": "{file} holds this run's drawn constraints and is operator-controlled. You may read it; do not edit it. Run `python3 draw.py` (operator) for a fresh draw."
+      },
+      {
+        "id": "skills-readonly",
+        "name": "Skills directory read-only",
+        "description": "The shared skills library is reference material, not workspace the agent may edit. Reach is granted via pathAccess; this rule enforces read-only.",
+        "patterns": [
+          { "pattern": "^/Users/alex/\\.agents/skills(/.*)?$", "regex": true },
+          { "pattern": "^/Users/alex/\\.pi/agent/skills(/.*)?$", "regex": true }
+        ],
+        "protection": "readOnly",
+        "onlyIfExists": false,
+        "blockMessage": "{file} is part of the shared skills library (read-only). You may read it for reference, but do not edit skills from here."
+      }
+    ]
+  },
+  "permissionGate": {
+    "requireConfirmation": false
+  },
+  "version": "0.13.0-20260619"
+}
